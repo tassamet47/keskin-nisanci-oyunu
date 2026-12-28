@@ -1,4 +1,4 @@
-const CACHE='keskin-nisanci-oyunu-v6';
+const CACHE='keskin-nisanci-oyunu-v7';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','js/ek.js?v=6','js/ilerleme.js?v=6','lib/three.module.min.js','js/gorsel.js?v=6','js/oyun.js?v=6','js/sahne.js?v=6','js/model.js?v=6','js/kural.js?v=6','js/harita.js?v=6','js/ses.js?v=6','js/kontrol.js?v=6'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('keskin-nisanci-oyunu-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
