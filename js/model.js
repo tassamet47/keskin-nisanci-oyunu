@@ -1,5 +1,5 @@
 // Pahlı kutulardan modeller: arena parçaları, karakterler, tüfekler
-import * as T from 'three'; import { fxEkle, malzemeler } from './gorsel.js?v=5';
+import * as T from 'three'; import { fxEkle, malzemeler } from './gorsel.js?v=6';
 const C = new T.Color(), M = new T.Matrix4(), V = new T.Vector3(), N3 = new T.Matrix3();
 malzemeler({ '#aeb4c0 #aeb8c8 #c9d2df #6d7890': [.3, .85, 0], '#5b6c88 #b9c6d8 #8094b0 #4d5568 #46506b': [.38, .6, 0], '#2c3040 #24304a #2b2f45 #3b4254': [.32, .45, 0], '#a8683a #c08a2c #6b4526 #5a4632': [.82, 0, 0], '#ffcf33 #ffc62e #f3a71f #ffd23e': [.3, .45, 0], '#5de0ff #6fd0ff #4be3ff #6ecbff': [.06, .1, .25], '#d8433c #ea3f3f #2f7ff0 #ff8a1f': [.36, 0, 0] });
 export class Orgu { constructor() { this.p = []; this.n = []; this.c = []; }
