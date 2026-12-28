@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { ag, BOY, GOZ, yon, isin, kafaBoy } from './kural.js?v=1'; import { R, ARENA } from './harita.js?v=1'; import { Orgu, arenaOrgu, karakter, tufekOrgu, KAR, TUF } from './model.js?v=1';
+import { ag, BOY, GOZ, yon, isin, kafaBoy } from './kural.js?v=2'; import { R, ARENA } from './harita.js?v=2'; import { Orgu, arenaOrgu, karakter, tufekOrgu, KAR, TUF } from './model.js?v=2';
 let rd, sc, cam, el, elC, sun, hemi, gok, L = null, asp = 1, dpr = 1, mat, Cz, tuf, tufN = -1, kup, iz, pat, F = {}, kare = 0, tasa = 0, bulutG; const V = new T.Vector3(), Q = new T.Quaternion(), E = new T.Euler(), M4 = new T.Matrix4(), SV = new T.Vector3(), C = new T.Color();
 export const kare3 = () => rd.domElement; const ust = m => { m.onBeforeCompile = 0; return m; };
 export function baslat(cv) {

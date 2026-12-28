@@ -1,5 +1,5 @@
 // Maçın kuralları: hareket, atış, rakip aklı, puan. Çizim yok; node'da da çalışır.
-import { harita, R } from './harita.js?v=1';
+import { harita, R } from './harita.js?v=2';
 export const MAC = 30, HEDEF = 10, SURE = 120, SON = 12, BOY = 1.72, GOZ = 1.52, KISI = 8;
 export const rast = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const fiyat = n => Math.round(90 * 1.36 ** n / 10) * 10, kurma = n => 1.55 * .945 ** n, kosu = n => 6 + n * .13, zirhS = n => n ? 44 - n * 2.6 : 0, kazanc = n => 1 + n * .12;
