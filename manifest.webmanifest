@@ -1,0 +1,7 @@
+{
+  "name": "Tek Mermi: Keskin Nişancı Oyunu", "short_name": "Tek Mermi",
+  "description": "Tek mermi, tek vuruş: 2 dakikalık keskin nişancı maçları.",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+  "background_color": "#8fc8f8", "theme_color": "#3f97f5", "lang": "tr",
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
