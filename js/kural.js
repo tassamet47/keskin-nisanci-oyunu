@@ -1,5 +1,5 @@
 // Maçın kuralları: hareket, atış, rakip aklı, puan. Çizim yok; node'da da çalışır.
-import { harita, R } from './harita.js?v=6';
+import { harita, R } from './harita.js?v=7';
 export const MAC = 30, HEDEF = 10, SURE = 120, SON = 12, BOY = 1.72, GOZ = 1.52, KISI = 8;
 export const rast = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const fiyat = n => Math.round(90 * 1.36 ** n / 10) * 10, kurma = n => 1.55 * .945 ** n, kosu = n => 6 + n * .13, zirhS = n => n ? 44 - n * 2.6 : 0, kazanc = n => 1 + n * .12;
@@ -7,6 +7,8 @@ export const GUC = { delen: ['Duvar Delen', 12], bazuka: ['Bazuka', 14], gudum: 
 export const ADLAR = ['Fıstık', 'Zıpzıp', 'Poyraz', 'Boncuk', 'Şimşek', 'Köfte', 'Pamuk', 'Tarçın', 'Limon', 'Kestane', 'Bulut', 'Gofret', 'Yıldırım', 'Zeytin'];
 // Bıçak: hafif (1) seri ve yarım can, ağır (2) yavaş ve tek vuruş. sure: salınış, an: isabet anı
 export const BICAK = { 1: { sure: .36, an: .1, uz: 2.3 }, 2: { sure: 1.1, an: .44, uz: 2.6 } }, CEK = .28, YARA = 5;
+// Kelle: üst üste 3 vuranı deviren bir puan fazla alır. Form: farkla kazandıkça rakipler keskinleşir, altın artar
+export const KELLE = 3, FORM = 7, formY = (M, f) => M.sira === 1 && M.P[0].skor - sirala(M)[1].skor >= 4 ? Math.min(FORM, f + 1) : M.sira === 1 ? f : Math.max(0, f - 2);
 const RK = .36, ADM = .5;
 export const isinKutu = (b, ox, oy, oz, ix, iy, iz, m) => { let a = (b.x0 - ox) * ix, c = (b.x1 - ox) * ix, t0 = Math.min(a, c), t1 = Math.max(a, c); a = (b.y0 - oy) * iy; c = (b.y1 - oy) * iy; t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c)); a = (b.z0 - oz) * iz; c = (b.z1 - oz) * iz; t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c)); return t1 >= Math.max(t0, 0) && t0 < m ? Math.max(t0, 0) : m; };
 export function isin(K, ox, oy, oz, dx, dy, dz, m) { const ix = 1 / (dx || 1e-9), iy = 1 / (dy || 1e-9), iz = 1 / (dz || 1e-9); for (const b of K) m = isinKutu(b, ox, oy, oz, ix, iy, iz, m); if (dy < 0) m = Math.min(m, -oy / dy); return m; }
@@ -23,7 +25,7 @@ export const dugum = (G, x, y, z) => { const a = Math.max(0, Math.min(G.n - 1, M
 export function yol(G, a, b) { const N = G.N, g = new Float32Array(N.length).fill(1e9), on = new Int32Array(N.length).fill(-1), Q = [[0, a.i]], h = v => Math.hypot(v.x - b.x, v.z - b.z); g[a.i] = 0; const ek = e => { let i = Q.length; Q.push(e); while (i) { const p = (i - 1) >> 1; if (Q[p][0] <= e[0]) break; Q[i] = Q[p]; i = p; } Q[i] = e; }, al = () => { const r = Q[0], e = Q.pop(); if (Q.length) { let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= Q.length) break; if (c + 1 < Q.length && Q[c + 1][0] < Q[c][0]) c++; if (Q[c][0] >= e[0]) break; Q[i] = Q[c]; i = c; } Q[i] = e; } return r; }; let say = 0; while (Q.length && say++ < 6000) { const [f, i] = al(); if (i === b.i) break; if (f > g[i] + h(N[i]) + .01) continue; for (const [j, c] of N[i].k) { const w = g[i] + c; if (N[j].ok && w < g[j] - .001) { g[j] = w; on[j] = i; ek([w + h(N[j]), j]); } } } if (on[b.i] < 0) return null; const Y = []; for (let i = b.i; i !== a.i; i = on[i]) Y.push(N[i]); return Y.reverse(); }
 // ---- maç
 export function mac(no, up = {}, kol = 0, tohum = Math.random() * 1e9) {
-  const r = rast(tohum), i = ((no - 1) % MAC) / 5 | 0, G = ag(i), z = Math.min(1.25, (no - 1) / 32), reis = no % 5 === 0, M = { no, G, K: G.K, r, i, t: SURE, st: 'geri', g: 2.4, P: [], olay: [], up: { kur: 0, hiz: 0, zir: 0, kaz: 0, ...up }, reis, yer: G.H.A.ay ? .5 : 1, kafaT: 0, z };
+  const r = rast(tohum), i = ((no - 1) % MAC) / 5 | 0, G = ag(i), z = Math.min(1.25, (no - 1) / 32), reis = no % 5 === 0, M = { no, G, K: G.K, r, i, t: SURE, st: 'geri', g: 2.4, P: [], olay: [], up: { kur: 0, hiz: 0, zir: 0, kaz: 0, ...up }, reis, yer: G.H.A.ay ? .5 : 1, kafaT: 0, z, form: Math.max(0, -kol) };
   const ad = [...ADLAR]; for (let q = ad.length - 1; q; q--) { const j = r() * (q + 1) | 0;[ad[q], ad[j]] = [ad[j], ad[q]]; }
   for (let q = 0; q < KISI; q++) { const p = { i: q, ad: q ? ad[q] : 'Sen', ben: !q, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pit: 0, yer: 1, kay: 0, kayS: 0, kur: 0, durbun: 0, skor: 0, olum: 0, kafa: 0, seri: 0, enSeri: 0, sag: 1, kor: 0, adim: 0, hz: 0, guc: null, gucT: 0, guc2: null, sil: 0, cek: 0, bt: 0, bs: 0, bn: 0, yara: 0 };
     if (q) { const u = r() * .5 + .5; Object.assign(p, { kurS: 2.5 - 1.05 * z + r() * .5, tep: ((1.42 - .84 * z) * (1 + kol * .07)) * (.85 + u * .3), sig: (.052 - .028 * z) * (1 + kol * .08) * (.8 + u * .4), hiz: 4.5 + z * 1.1 + r() * .5, ks: 0, yo: [], gor: 0, hed: null, bak: r() * .2, yan: 1, yanT: 0 }); if (reis && q === 1) Object.assign(p, { reis: 1, ad: 'Reis ' + p.ad, can: 2, tep: p.tep * .88, sig: p.sig * .85 }); } else Object.assign(p, { kurS: kurma(M.up.kur), hiz: kosu(M.up.hiz), zir: M.up.zir ? 1 : 0, zirT: 0 }); M.P.push(p); }
@@ -51,10 +53,10 @@ function sapla(M, p) { const B = BICAK[p.bt], oy = gozu(p), [dx, , dz] = yon(p.y
   if (e.kor > 0) return vur(M, p, e, 0, 1); if (p.bt === 2) { e.can = 0; return vur(M, p, e, 0, 1); } if (e.yara > 0) { e.yara = 0; return vur(M, p, e, 0, 1); } e.yara = YARA; M.olay.push(['yara', p, e]); }
 function vur(M, p, q, kafa, bic = 0) {
   if (q.kor > 0) { M.olay.push(['korundu', q, p]); return; } if (q.zir) { q.zir = 0; q.zirT = zirhS(M.up.zir); q.kor = .35; M.olay.push(['zirh', q, p]); return; } if (q.can > 1) { q.can--; M.olay.push(['zirh', q, p]); return; }
-  q.sag = 0; q.dog = 1.9; q.olum++; q.seri = 0; q.gucT = 0; q.durbun = 0; const pu = q.reis ? 3 : 1; p.skor += pu; p.seri++; p.enSeri = Math.max(p.enSeri, p.seri); if (kafa) p.kafa++; M.olay.push(['vur', p, q, kafa, pu, bic]); if (p.ben && p.seri % 3 === 0 && !p.guc2) { p.guc2 = GK[M.r() * GK.length | 0]; M.olay.push(['guc', p.guc2]); } if (p.skor >= HEDEF && M.st === 'oyna') bitir(M); }
+  const kelle = q.seri >= KELLE ? 1 : 0; q.sag = 0; q.dog = 1.9; q.olum++; q.seri = 0; q.gucT = 0; q.durbun = 0; const pu = (q.reis ? 3 : 1) + kelle; p.skor += pu; p.seri++; p.enSeri = Math.max(p.enSeri, p.seri); if (kafa) p.kafa++; M.olay.push(['vur', p, q, kafa, pu, bic, kelle]); if (p.ben && p.seri % 3 === 0 && !p.guc2) { p.guc2 = GK[M.r() * GK.length | 0]; M.olay.push(['guc', p.guc2]); } if (p.skor >= HEDEF && M.st === 'oyna') bitir(M); }
 export function gucKullan(M) { const p = M.P[0]; if (!p.guc2 || !p.sag || M.st !== 'oyna') return false; p.guc = p.guc2; p.guc2 = null; if (p.guc !== 'kafa') silah(M, 0); p.gucT = p.gucTop = GUC[p.guc][1]; if (p.guc === 'kafa') M.kafaT = p.gucT; p.kur = 0; M.olay.push(['gucac', p.guc]); return true; }
 export const sirala = M => [...M.P].sort((a, b) => b.skor - a.skor || a.olum - b.olum || (b.ben ? 1 : 0) - (a.ben ? 1 : 0));
-function bitir(M) { M.st = 'bitti'; const S = sirala(M), p = M.P[0]; M.sira = S.indexOf(p) + 1; M.gecti = M.sira <= 3; M.odul = Math.round((p.skor * 13 + p.kafa * 6 + p.enSeri * 4 + [90, 60, 45, 25, 20, 15, 10, 10][M.sira - 1]) * kazanc(M.up.kaz)); M.olay.push(['bitti']); }
+function bitir(M) { M.st = 'bitti'; const S = sirala(M), p = M.P[0]; M.sira = S.indexOf(p) + 1; M.gecti = M.sira <= 3; M.odul = Math.round((p.skor * 13 + p.kafa * 6 + p.enSeri * 4 + [90, 60, 45, 25, 20, 15, 10, 10][M.sira - 1]) * kazanc(M.up.kaz) * (1 + M.form * .06)); M.olay.push(['bitti']); }
 const dar = a => Math.atan2(Math.sin(a), Math.cos(a));
 // Rakip aklı: gez, gör, tepki süresi bekle, nişan al, vur. Oyuncuya aynı anda en çok iki kişi nişan alır.
 function akil(M, p, dt) {
