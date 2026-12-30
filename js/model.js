@@ -1,5 +1,5 @@
 // Pahlı kutulardan modeller: arena parçaları, karakterler, tüfekler
-import * as T from 'three'; import { fxEkle, malzemeler } from './gorsel.js?v=7';
+import * as T from 'three'; import { fxEkle, malzemeler, dizinle } from './gorsel.js?v=8';
 const C = new T.Color(), M = new T.Matrix4(), V = new T.Vector3(), N3 = new T.Matrix3();
 malzemeler({ '#aeb4c0 #aeb8c8 #c9d2df #6d7890': [.3, .85, 0], '#5b6c88 #b9c6d8 #8094b0 #4d5568 #46506b': [.38, .6, 0], '#2c3040 #24304a #2b2f45 #3b4254': [.32, .45, 0], '#a8683a #c08a2c #6b4526 #5a4632': [.82, 0, 0], '#ffcf33 #ffc62e #f3a71f #ffd23e': [.3, .45, 0], '#5de0ff #6fd0ff #4be3ff #6ecbff': [.06, .1, .25], '#d8433c #ea3f3f #2f7ff0 #ff8a1f': [.36, 0, 0] });
 export class Orgu { constructor() { this.p = []; this.n = []; this.c = []; }
@@ -11,7 +11,7 @@ export class Orgu { constructor() { this.p = []; this.n = []; this.c = []; }
     for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) { const n = [i ? t : -t, j ? t : -t, k ? t : -t], a = P(i, j, k, 0), b2 = P(i, j, k, 1), c = P(i, j, k, 2), u = [b2[0] - a[0], b2[1] - a[1], b2[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], g = (u[1] * w[2] - u[2] * w[1]) * n[0] + (u[2] * w[0] - u[0] * w[2]) * n[1] + (u[0] * w[1] - u[1] * w[0]) * n[2]; g < 0 ? this.uc(a, c, b2, n, r) : this.uc(a, b2, c, n, r); } return this; }
   mk(x, y, z, w, h, d, renk, b, t) { return this.kutu(x - w / 2, y - h / 2, z - d / 2, x + w / 2, y + h / 2, z + d / 2, renk, b, t); }
   geo(g0, renk, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) { const g = g0.index ? g0.toNonIndexed() : g0.clone(); M.compose(V.set(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(...(Array.isArray(s) ? s : [s, s, s]))); g.applyMatrix4(M); const r = C.set(renk); this.p.push(...g.attributes.position.array); this.n.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) this.c.push(r.r, r.g, r.b); g.dispose(); return this; }
-  bitir() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); return fxEkle(g); } }
+  bitir() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); return dizinle(fxEkle(g)); } }
 const SIL = (r, h, n = 16) => new T.CylinderGeometry(r, r, h, n), TOP = d => { const g = new T.IcosahedronGeometry(1, d); return g; }, KON = (r, h, n = 9) => new T.ConeGeometry(r, h, n), ton = (c, k) => '#' + C.set(c).multiplyScalar(k).getHexString();
 export function arenaOrgu(H) {
   const O = new Orgu(); const ciz = b => { const { x0, x1, y0, y1, z0, z1, c, t } = b, w = x1 - x0, h = y1 - y0, d = z1 - z0, x = (x0 + x1) / 2, y = (y0 + y1) / 2, z = (z0 + z1) / 2, tb = y0 < .01 ? .74 : .88;
